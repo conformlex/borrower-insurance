@@ -566,6 +566,17 @@ SELECT
     u.base_rate_pct,
     u.final_rate_pct,
 
+    -- exposure --------------------------------------------------------
+    -- POTENTIAL exposure: months from signature to the observation date,
+    -- capped by the term. Independent of what actually happened, which is
+    -- the whole point — `months_in_force` is truncated AT the claim, so
+    -- using it as the exposure of a claim model hands the model the
+    -- answer. A cover that died in month three has three months in force,
+    -- and a model offset on that learns that short policies claim.
+    MIN(l.term_months,
+        CAST((julianday((SELECT reference_date FROM generation_metadata LIMIT 1))
+              - julianday(l.signed_on)) / 30.44 AS INTEGER)) AS exposure_months,
+
     -- experience ------------------------------------------------------
     p.months_in_force,
     p.premiums_collected,

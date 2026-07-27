@@ -181,14 +181,15 @@ INSERT INTO variable_dictionary (column_name, label, data_type, role, categories
 ('incapacity_cover', 'Incapacity guarantees', 'integer', 'feature', NULL, NULL, 'Whether ITT or IPT were taken. They pay instalments rather than capital, which is a different liability.'),
 
 -- what the incumbent tariff did ---------------------------------------
-('underwriting_outcome', 'Underwriting outcome', 'category', 'meta', NULL, NULL, 'What the existing tariff decided. Meta rather than feature: it is the comparator a new model must beat, and feeding it in produces a model that reproduces it.'),
-('surpremium_pct', 'Surpremium', 'numeric', 'meta', NULL, 'percent', 'Loading applied by the incumbent, as a percentage of the base rate.'),
-('aeras_applied', 'AERAS applied', 'boolean', 'meta', NULL, NULL, 'Whether the AERAS convention governed the decision.'),
-('aeras_capped', 'AERAS cap binding', 'boolean', 'meta', NULL, NULL, 'Whether the surpremium was reduced to the AERAS ceiling. The gap between what was charged and what would have been charged is the mutualised cost.'),
-('base_rate_pct', 'Base rate', 'numeric', 'meta', NULL, 'percent', 'Annual rate before loading, as a percentage of initial insured capital.'),
-('final_rate_pct', 'Final rate', 'numeric', 'meta', NULL, 'percent', 'Annual rate actually charged.'),
-('months_in_force', 'Months in force', 'integer', 'meta', NULL, 'months', 'Exposure. Any frequency model must offset on this rather than treat rows as equal.'),
-('premiums_collected', 'Premiums collected', 'numeric', 'meta', NULL, 'EUR', 'Total premium received over the life of the policy.'),
+('underwriting_outcome', 'Underwriting outcome', 'category', 'target', NULL, NULL, 'What the existing tariff decided. Meta rather than feature: it is the comparator a new model must beat, and feeding it in produces a model that reproduces it.'),
+('surpremium_pct', 'Surpremium', 'numeric', 'target', NULL, 'percent', 'Loading applied by the incumbent, as a percentage of the base rate.'),
+('aeras_applied', 'AERAS applied', 'boolean', 'target', NULL, NULL, 'Whether the AERAS convention governed the decision.'),
+('aeras_capped', 'AERAS cap binding', 'boolean', 'target', NULL, NULL, 'Whether the surpremium was reduced to the AERAS ceiling. The gap between what was charged and what would have been charged is the mutualised cost.'),
+('base_rate_pct', 'Base rate', 'numeric', 'target', NULL, 'percent', 'Annual rate before loading, as a percentage of initial insured capital.'),
+('final_rate_pct', 'Final rate', 'numeric', 'target', NULL, 'percent', 'Annual rate actually charged.'),
+('exposure_months', 'Potential exposure', 'integer', 'feature', NULL, 'months', 'Months from signature to the observation date, capped by the term. Independent of what happened: this is what a frequency model offsets on.'),
+('months_in_force', 'Months in force', 'integer', 'target', NULL, 'months', 'Realised exposure, truncated AT the claim. An OUTCOME, not a rating factor: offsetting a frequency model on it teaches the model that short policies claim.'),
+('premiums_collected', 'Premiums collected', 'numeric', 'target', NULL, 'EUR', 'Total premium received over the life of the policy. An outcome — it depends on the rate charged and on how long the cover lasted.'),
 
 -- targets --------------------------------------------------------------
 ('end_reason', 'Reason the policy ended', 'category', 'target', 'claim|substitution|loan_repaid|term|lapse_non_payment', NULL, 'How the cover ended. Substitution is the selection engine the loi Lemoine created.'),
