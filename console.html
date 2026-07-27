@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Borrower insurance console</title>
+<style>
+  :root {
+    --bg: #fbfaf8; --card: #fff; --border: #e3e0da; --text: #1c1a17;
+    --muted: #6b6660; --accent: #8a5a3c; --accent-soft: #f2ece6;
+    --ok: #2f7d54; --warn: #b8862a; --bad: #a83232;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #17161a; --card: #201f24; --border: #34323a; --text: #ece9e4;
+            --muted: #a09a92; --accent: #d19a6e; --accent-soft: #2b2620;
+            --ok: #5fbb85; --warn: #d7ad55; --bad: #e06a6a; }
+  }
+  :root[data-theme="light"] {
+    --bg: #fbfaf8; --card: #fff; --border: #e3e0da; --text: #1c1a17;
+    --muted: #6b6660; --accent: #8a5a3c; --accent-soft: #f2ece6;
+    --ok: #2f7d54; --warn: #b8862a; --bad: #a83232;
+  }
+  :root[data-theme="dark"] {
+    --bg: #17161a; --card: #201f24; --border: #34323a; --text: #ece9e4;
+    --muted: #a09a92; --accent: #d19a6e; --accent-soft: #2b2620;
+    --ok: #5fbb85; --warn: #d7ad55; --bad: #e06a6a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { padding: 1.3rem 1.6rem .9rem; border-bottom: 1px solid var(--border);
+           display: flex; flex-wrap: wrap; gap: .7rem 1.3rem; align-items: baseline; }
+  h1 { font-size: 1.12rem; margin: 0; font-weight: 600; letter-spacing: -.01em; }
+  .model { font-size: .79rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .model code { background: var(--accent-soft); padding: .1rem .35rem; border-radius: 3px; }
+  .lang { margin-left: auto; display: flex; border: 1px solid var(--border);
+          border-radius: 5px; overflow: hidden; }
+  .lang button { border: 0; background: none; color: var(--muted); font: inherit;
+                 font-size: .8rem; padding: .25rem .6rem; cursor: pointer; }
+  .lang button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  main { display: grid; grid-template-columns: minmax(240px, 330px) 1fr; gap: 1.2rem;
+         padding: 1.2rem 1.6rem 3rem; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; }
+  h2 { font-size: .77rem; text-transform: uppercase; letter-spacing: .06em;
+       color: var(--muted); margin: 0; padding: .8rem 1rem;
+       border-bottom: 1px solid var(--border); font-weight: 600; }
+  ul { list-style: none; margin: 0; padding: .4rem; }
+  li button { width: 100%; text-align: left; background: none; border: 0;
+              border-radius: 5px; padding: .5rem .6rem; cursor: pointer;
+              color: inherit; font: inherit; line-height: 1.35; }
+  li button:hover { background: var(--accent-soft); }
+  li button[aria-current="true"] { background: var(--accent-soft);
+                                   box-shadow: inset 2px 0 0 var(--accent); }
+  li .ref { display: block; font-size: .72rem; color: var(--muted);
+            font-variant-numeric: tabular-nums; }
+  .bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center;
+         padding: .7rem 1rem; border-bottom: 1px solid var(--border); }
+  button.action { background: var(--accent); color: #fff; border: 0; border-radius: 5px;
+                  padding: .45rem .9rem; font: inherit; font-weight: 500; cursor: pointer; }
+  button.action:disabled { opacity: .5; cursor: progress; }
+  textarea { width: 100%; min-height: 15rem; border: 0; border-radius: 0 0 8px 8px;
+             resize: vertical; padding: .8rem 1rem; background: transparent; color: inherit;
+             font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  textarea:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .result { margin-top: 1.2rem; }
+  .scores { display: flex; flex-wrap: wrap; gap: 1.6rem; padding: 1rem; }
+  .score { flex: 1 1 10rem; }
+  .score .k { font-size: .78rem; color: var(--muted); text-transform: uppercase;
+              letter-spacing: .05em; }
+  .score .v { font-size: 2.1rem; font-weight: 600; font-variant-numeric: tabular-nums;
+              letter-spacing: -.02em; }
+  .score .s { font-size: .78rem; color: var(--muted); }
+  .gauge { height: 7px; background: var(--border); border-radius: 999px;
+           overflow: hidden; margin-top: .35rem; }
+  .gauge > div { height: 100%; border-radius: 999px; transition: width .35s ease; }
+  .note { margin: 0 1rem .7rem; padding: .55rem .75rem; border-radius: 5px;
+          border-left: 3px solid var(--warn); background: var(--accent-soft);
+          font-size: .85rem; }
+  .note.severe { border-left-color: var(--bad); }
+  .note.flat { border-left-color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+  th, td { text-align: left; padding: .35rem 1rem; border-bottom: 1px solid var(--border); }
+  th { font-size: .74rem; text-transform: uppercase; letter-spacing: .05em;
+       color: var(--muted); font-weight: 600; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .tag { font-size: .72rem; font-weight: 600; padding: .1rem .45rem;
+         border-radius: 999px; color: #fff; }
+  .tag.ok { background: var(--ok); } .tag.bad { background: var(--bad); }
+  .tag.muted { background: var(--muted); }
+  .empty { padding: 2.5rem 1rem; text-align: center; color: var(--muted); font-size: .9rem; }
+  pre.error { margin: 0; padding: 1rem; font: 12.5px/1.5 ui-monospace, Menlo, monospace;
+              color: var(--bad); white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Borrower insurance console</h1>
+  <span class="model" id="model">…</span>
+  <span class="lang">
+    <button id="lang-en" aria-pressed="true">EN</button>
+    <button id="lang-fr" aria-pressed="false">FR</button>
+  </span>
+</header>
+
+<main>
+  <nav class="card">
+    <h2 id="h-examples">Applications</h2>
+    <ul id="examples"><li class="empty" id="loading">…</li></ul>
+  </nav>
+  <section>
+    <div class="card">
+      <div class="bar">
+        <button class="action" id="quote">Quote</button>
+        <button class="action" id="lender" style="background:none;color:var(--accent);border:1px solid var(--border)">Letter to the lender</button>
+      </div>
+      <textarea id="payload" spellcheck="false"></textarea>
+    </div>
+    <div class="result card" id="result" hidden></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+
+const T = {
+  en: {
+    title: "Borrower insurance console", examples: "Applications",
+    quote: "Quote", lender: "Letter to the lender",
+    rate: "Final rate", premium: "Annual premium", risk: "Model risk estimate",
+    capital: "Insured capital", regime: "Legal regime",
+    questionnaire: "Medical questionnaire",
+    allowed: "allowed", forbidden: "FORBIDDEN by the loi Lemoine",
+    outcome: "Underwriting outcome", surpremium: "Loading",
+    borrowerLetter: "Letter to the applicant — may state the medical ground",
+    lenderLetter: "Letter to the lender — result and price, never why",
+    aeras: "AERAS re-examination offered",
+    nosex: "There is no field for sex in this request. CJEU C-236/09 " +
+           "(Test-Achats) has banned it from premiums since December 2012. " +
+           "It remains lawful in technical provisions — see /reserving-note.",
+    noleak: "The lender's letter states no medical ground. Medical " +
+            "confidentiality does not lapse because a mortgage is waiting.",
+  },
+  fr: {
+    title: "Console assurance emprunteur", examples: "Demandes",
+    quote: "Tarifer", lender: "Courrier à la banque",
+    rate: "Taux final", premium: "Cotisation annuelle", risk: "Risque estimé par le modèle",
+    capital: "Capital assuré", regime: "Régime juridique",
+    questionnaire: "Questionnaire médical",
+    allowed: "autorisé", forbidden: "INTERDIT par la loi Lemoine",
+    outcome: "Décision de souscription", surpremium: "Majoration",
+    borrowerLetter: "Courrier au candidat — peut énoncer le motif médical",
+    lenderLetter: "Courrier à la banque — résultat et prix, jamais le motif",
+    aeras: "Réexamen AERAS proposé",
+    nosex: "Cette requête n'a aucun champ pour le sexe. L'arrêt Test-Achats " +
+           "(CJUE C-236/09) l'interdit dans les primes depuis décembre 2012. " +
+           "Il reste licite au provisionnement — voir /reserving-note.",
+    noleak: "Le courrier à la banque n'énonce aucun motif médical. Le secret " +
+            "médical ne cesse pas parce qu'un prêt attend.",
+  },
+};
+
+let lang = "en", examples = [], current = 0;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function applyLanguage() {
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  $("title").textContent = t.title;
+  $("h-examples").textContent = t.examples;
+  $("quote").textContent = t.quote;
+  $("lender").textContent = t.lender;
+  $("lang-en").setAttribute("aria-pressed", lang === "en");
+  $("lang-fr").setAttribute("aria-pressed", lang === "fr");
+  renderList();
+}
+
+function renderList() {
+  const list = $("examples");
+  list.innerHTML = "";
+  examples.forEach((example, i) => {
+    const li = document.createElement("li");
+    const button = document.createElement("button");
+    button.setAttribute("aria-current", String(i === current));
+    button.innerHTML = `${esc(lang === "fr" ? example.title_fr : example.title_en)}
+                        <span class="ref">${esc(example.reference || example.file)}</span>`;
+    button.onclick = () => { current = i; loadCurrent(); };
+    li.appendChild(button);
+    list.appendChild(li);
+  });
+}
+
+function stripMeta(payload) {
+  const out = {};
+  for (const [k, v] of Object.entries(payload)) if (!k.startsWith("_")) out[k] = v;
+  return out;
+}
+
+function loadCurrent() {
+  $("payload").value = JSON.stringify(stripMeta(examples[current].application), null, 2);
+  renderList();
+}
+
+function render(r) {
+  const t = T[lang];
+  let html = `<div class="scores">
+    <div class="score"><div class="k">${t.rate}</div>
+      <div class="v">${r.final_rate_pct.toFixed(4)} %</div>
+      <div class="s">${t.premium}: ${r.annual_premium_eur.toFixed(2)} EUR</div></div>
+    <div class="score"><div class="k">${t.risk}</div>
+      <div class="v">${(100 * r.risk_estimate).toFixed(2)} %</div></div>
+    <div class="score"><div class="k">${t.outcome}</div>
+      <div class="v" style="font-size:1.3rem">${esc(r.outcome)}</div>
+      <div class="s">${t.surpremium}: ${r.surpremium_pct} %</div></div>
+  </div>`;
+
+  html += `<div class="note flat"><strong>${t.questionnaire}:</strong> ${
+    r.medical_questionnaire_allowed ? t.allowed : t.forbidden}<br>${esc(r.regime_explanation)}</div>`;
+  html += `<div class="note flat">${t.nosex}</div>`;
+  for (const w of r.warnings) html += `<div class="note">${esc(w)}</div>`;
+
+  html += `<h2>${t.borrowerLetter}</h2><div class="note flat">${esc(r.borrower_letter)}</div>`;
+  html += `<div class="note flat">${t.aeras}: <strong>${r.mentions_aeras}</strong></div>`;
+  $("result").innerHTML = html;
+  $("result").hidden = false;
+}
+
+function renderLender(n) {
+  const t = T[lang];
+  $("result").innerHTML = `<h2>${t.lenderLetter}</h2>
+    <div class="note flat">${esc(n.lender_text)}</div>
+    <div class="note flat">${t.noleak}</div>
+    <div class="note">${esc(n.note)}</div>`;
+  $("result").hidden = false;
+}
+
+async function call(path, render) {
+  try {
+    const response = await fetch(path, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: $("payload").value,
+    });
+    const text = await response.text();
+    if (!response.ok) throw new Error(text);
+    render(JSON.parse(text));
+  } catch (err) {
+    $("result").innerHTML = `<pre class="error">${esc(err.message)}</pre>`;
+    $("result").hidden = false;
+  }
+}
+
+(async function init() {
+  $("lang-en").onclick = () => { lang = "en"; applyLanguage(); };
+  $("lang-fr").onclick = () => { lang = "fr"; applyLanguage(); };
+  $("quote").onclick = () => call("/quote", render);
+  $("lender").onclick = () => call("/lender-note", renderLender);
+  try {
+    const card = await (await fetch("/model")).json();
+    $("model").innerHTML =
+      `tariff AUC <code>${card.tariff_auc}</code> · cost of the law ` +
+      `${card.cost_of_law_auc} AUC · Lemoine threshold ` +
+      `${card.lemoine_capital_threshold_eur.toLocaleString("fr-FR")} EUR`;
+    examples = await (await fetch("/examples")).json();
+  } catch (err) {
+    $("loading").textContent = err.message;
+    return;
+  }
+  if (!examples.length) {
+    $("loading").textContent = "run python3 demo_applications.py first";
+    return;
+  }
+  applyLanguage();
+  loadCurrent();
+})();
+</script>
+</body>
+</html>

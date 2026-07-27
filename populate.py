@@ -21,6 +21,7 @@ import sys
 from datetime import date, timedelta
 
 from insurance import db as db_mod
+from insurance import letter as letter_mod
 from insurance.generator import DATE_MAX, DATE_MIN, Generator
 
 FORMULA_VERSION = "v1"
@@ -173,6 +174,21 @@ def _write_cover(cur, gen, conn, loan_id, borrower_id, cover_id, person, history
          decision["outcome_code"], decision["surpremium_pct"],
          decision["aeras_applied"], decision["aeras_capped"],
          decision["exclusion_applied"], base_rate, decision["final_rate_pct"]))
+    # The letters. Written for EVERY decision, including the refusals —
+    # a refused applicant is the one the AERAS route exists for, and a
+    # dataset that only kept letters for accepted files would have lost
+    # exactly the cases the convention was written about.
+    ground = letter_mod.ground_for(decision, bool(regime["medical_questionnaire_allowed"]))
+    borrower_text, lender_text, mentions_aeras = letter_mod.write(
+        ground, decision["final_rate_pct"], rng)
+    cur.execute(
+        """INSERT INTO decision_letter (cover_id, issued_on, ground_code,
+                                       decided_by, borrower_text, lender_text,
+                                       mentions_aeras)
+           VALUES (?,?,?,?,?,?,?)""",
+        (cover_id, _fmt(signed_on + timedelta(days=rng.randrange(3, 28))), ground,
+         "template", borrower_text, lender_text, mentions_aeras))
+
     if decision["outcome_code"] in ("REFUSED", "ADJOURNED"):
         stats["refused"] += 1
         return                      # no cover, no policy, no claim

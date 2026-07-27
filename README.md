@@ -30,10 +30,21 @@ python3 export_dataset.py               # dictionary-driven CSV export
 python3 train.py                        # the tariff, and what the law costs it
 python3 unisex_leakage.py               # how much of `sex` the tariff rebuilds
 python3 adverse_selection.py            # bunching, switching, and the spiral
+python3 llm_rationales.py load          # the versioned decision letters
+
+uvicorn api:app --port 8000             # pricing service
+python3 demo_applications.py            # ten applications, on every legal edge
+open http://localhost:8000/             # bilingual console (EN / FR)
 ```
 
+`python3 predict.py --sample 3` prices three covers from the test split
+and prints both letters side by side.
+
 `insurance.db` is about 40 MB and rebuilds from the seed in four seconds,
-so it is git-ignored along with `export/` and `models/`.
+so it is git-ignored along with `export/`, `models/` and `examples/`.
+`letters/` is versioned: it is the one thing a seed cannot rebuild, so a
+full restore is `populate.py --rebuild` followed by
+`llm_rationales.py load`.
 
 ---
 
@@ -89,16 +100,16 @@ view, and that it does reach the provisions view.
 `unisex_leakage.py` fits a model to predict **sex** from the lawful rating
 factors alone — the tariff has never seen the column.
 
-**It recovers it at AUC 0.824.** A perfectly blinded tariff would score
+**It recovers it at AUC 0.819.** A perfectly blinded tariff would score
 0.5.
 
 | Rating factor, alone | AUC for predicting sex |
 |---|---:|
-| `occupation_code` | 0.792 |
-| `occupation_category` | 0.766 |
-| `manual_work` | 0.679 |
-| `bmi` | 0.624 |
-| `annual_income` | 0.535 |
+| `occupation_code` | 0.786 |
+| `occupation_category` | 0.760 |
+| `manual_work` | 0.669 |
+| `bmi` | 0.618 |
+| `annual_income` | 0.533 |
 
 Occupation does nearly all of it, and that correlation is the French
 labour market: 87% of nursing staff are women, 91% of construction
@@ -107,7 +118,7 @@ removed from the tariff without removing occupation, which is a lawful,
 material and universally used rating factor.
 
 The consequence shows up in the price. Under a tariff in which sex
-appears nowhere, **men are charged 20.4% more than women on average**.
+appears nowhere, **men are charged 17.4% more than women on average**.
 Within a single occupation the gap narrows — 2.2% among *professions
 libérales*, 5.6% among executives — but does not close, because smoking
 and age carry the rest.
@@ -116,10 +127,10 @@ and age carry the rest.
 
 | Sex | Cover-years | Premium / cover-year | Claim cost / cover-year | Ratio |
 |---|---:|---:|---:|---:|
-| F | 7,153 | €558 | €431 | **1.295** |
-| M | 6,583 | €654 | €910 | **0.719** |
+| F | 7,219 | €550 | €417 | **1.319** |
+| M | 6,697 | €641 | €799 | **0.802** |
 
-Women pay 1.30 times their cost; men pay 0.72 times theirs. That is not
+Women pay 1.32 times their cost; men pay 0.80 times theirs. That is not
 malpractice, it is arithmetic: the Court decided the cost of male
 mortality should be shared, and sharing it means women fund part of it.
 The figure is worth publishing precisely **because** it is the intended
@@ -145,12 +156,12 @@ that the cost is a number rather than an opinion.
 
 | Model | Test AUC | 95% interval |
 |---|---:|---|
-| lawful (everything permitted) | 0.867 | [0.847, 0.883] |
-| lawful, no medical (the Lemoine segment) | 0.855 | [0.837, 0.871] |
-| **unlawful oracle** (sex, genetics, true health) | 0.877 | [0.858, 0.891] |
+| lawful (everything permitted) | 0.864 | [0.844, 0.883] |
+| lawful, no medical (the Lemoine segment) | 0.860 | [0.841, 0.879] |
+| **unlawful oracle** (sex, genetics, true health) | 0.869 | [0.850, 0.887] |
 
-Cost of the entire body of law: **+0.010 AUC**. Cost of the Lemoine
-blindness alone: **+0.012 AUC**.
+Cost of the entire body of law: **+0.005 AUC**. Cost of the Lemoine
+blindness alone: **+0.004 AUC**.
 
 Both are small, and saying so plainly matters more than burying it. The
 banned variables are real predictors *and* they are largely recoverable
@@ -236,6 +247,86 @@ definition of the segment.
 
 ---
 
+## Two letters per decision, and the wall between them
+
+Every underwriting decision produces two letters, and French practice
+keeps them strictly apart. The insurer's medical service holds the
+questionnaire; the broker, the branch and the lender do not.
+
+| | Recipient | Standard |
+|---|---|---|
+| `borrower_text` | the applicant | **may** state the medical ground — it is their information |
+| `lender_text` | the bank | whether cover was granted and at what rate. **Never why.** |
+
+The fraud repository in this family has the same two-text structure for
+the opposite reason. There the second text is vague because an adversary
+reads it; here it is vague because a third party has no right to it.
+
+47,202 pairs come from the template engine. **191 are written by a
+language model**, over all five grounds, and `decided_by` records which.
+
+Three checks run at load, and two of them are legal rather than
+editorial:
+
+- **the lender's letter must not name a medical ground** — a letter that
+  does has breached confidentiality, and the breach is not undone by the
+  loan completing;
+- **an adverse letter must offer the AERAS route** — refused, loaded or
+  restricted, the applicant is entitled to a second and third level of
+  examination, and a letter that omits it removes the route from exactly
+  the person it exists for;
+- neither letter may name a condition covered by the droit à l'oubli.
+
+**7 of 200 were rejected, every one for the missing AERAS notice.** Those
+are real defects: an applicant loaded for a declared condition, told the
+price and not told they could contest it.
+
+Getting there took two passes, and the first was wrong in a way this
+repository has now hit three times. The word list matched `traitement`
+as a bare token and rejected five letters reading *"traitement du
+dossier en cours"* — the ordinary administrative sense, disclosing
+nothing. And a thirty-character floor on the lender's letter rejected
+eight correct refusals, because *"Garantie non accordée."* is
+twenty-two characters and says everything it is entitled to say.
+
+---
+
+## The service
+
+```bash
+uvicorn api:app --port 8000
+```
+
+`POST /quote` decides which legal regime governs the application — the
+regime is not a caller option, it follows from the insured capital and
+the age at the end of the loan — and prices it under that regime.
+
+Four refusals, three of them legal:
+
+**It rejects health data where the loi Lemoine forbids collecting it.**
+Not ignores — rejects, with a 422. Ignoring it would mean the service had
+received and held data it was not allowed to ask for.
+
+**It has no field for sex.** Test-Achats has banned it from premiums
+since December 2012, so there is nothing to send. `/reserving-note`
+explains why the same variable stays lawful in technical provisions.
+
+**It discards a condition covered by the droit à l'oubli** and says so in
+a warning, rather than silently pricing on it.
+
+**It will not issue an adverse decision without the AERAS notice** — that
+one raises a 500, because a decision letter missing it is not a response
+worth returning.
+
+The ten demonstration applications sit on both sides of every line: just
+under and just over the €200,000 threshold, ending just before and just
+after 60, split 50/50 to fall under, a loading that meets the AERAS cap
+at 190% and is cut to 100%, a cancer treated in 2016 that the service
+throws away, and one that submits health data where it may not be asked
+for.
+
+---
+
 ## What is in the box
 
 | File | Role |
@@ -251,6 +342,12 @@ definition of the segment.
 | `train.py` | three tariffs, and the gap between them |
 | `unisex_leakage.py` | how much of a banned variable the lawful tariff rebuilds |
 | `adverse_selection.py` | bunching, switching, and what it costs to stand still |
+| `insurance/letter.py` | the two letters, and the wall between them |
+| `llm_rationales.py` | export/load of the LLM letters, and the confidentiality guard |
+| `predict.py` | price one cover, with both letters side by side |
+| `api.py` | pricing service: the regime, the price, and what it refuses |
+| `demo_applications.py` | ten applications, on every legal edge |
+| `console.html` | bilingual try-it console (EN / FR) |
 
 Legal parameters live in a table with their sources rather than in the
 code. Moving the Lemoine threshold to €150,000 is one `UPDATE` and one

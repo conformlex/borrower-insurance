@@ -1,0 +1,552 @@
+[
+ {
+  "reference": "CVR-2022-000434",
+  "motif": "aeras_capped",
+  "dossier": {
+   "age": 47,
+   "profession": "EXEC_MGMT",
+   "fumeur": true,
+   "capital_assure_eur": 452000,
+   "duree_mois": 360,
+   "questionnaire_medical": true,
+   "affections_declarees": 4,
+   "grille_aeras": 2
+  },
+  "decision": {
+   "resultat": "AERAS_CAPPED",
+   "surprime_pct": 100,
+   "plafonnee_aeras": true,
+   "exclusion": true,
+   "taux_final_pct": 0.9082
+  },
+  "_stratum": "aeras_capped"
+ },
+ {
+  "reference": "CVR-2025-000199",
+  "motif": "exclusion",
+  "dossier": {
+   "age": 46,
+   "profession": "TEACHER",
+   "fumeur": false,
+   "capital_assure_eur": 158500,
+   "duree_mois": 240,
+   "questionnaire_medical": true,
+   "affections_declarees": 2,
+   "grille_aeras": 1
+  },
+  "decision": {
+   "resultat": "EXCLUSION",
+   "surprime_pct": 55,
+   "plafonnee_aeras": true,
+   "exclusion": true,
+   "taux_final_pct": 0.47
+  },
+  "_stratum": "exclusion"
+ },
+ {
+  "reference": "CVR-2022-000489",
+  "motif": "aeras_capped",
+  "dossier": {
+   "age": 45,
+   "profession": "CLERICAL",
+   "fumeur": false,
+   "capital_assure_eur": 132000,
+   "duree_mois": 300,
+   "questionnaire_medical": true,
+   "affections_declarees": 3,
+   "grille_aeras": 1
+  },
+  "decision": {
+   "resultat": "AERAS_CAPPED",
+   "surprime_pct": 100,
+   "plafonnee_aeras": true,
+   "exclusion": true,
+   "taux_final_pct": 0.6182
+  },
+  "_stratum": "aeras_capped"
+ },
+ {
+  "reference": "CVR-2025-000752",
+  "motif": "exclusion",
+  "dossier": {
+   "age": 43,
+   "profession": "CRAFTSMAN",
+   "fumeur": true,
+   "capital_assure_eur": 276000,
+   "duree_mois": 300,
+   "questionnaire_medical": true,
+   "affections_declarees": 3,
+   "grille_aeras": 3
+  },
+  "decision": {
+   "resultat": "EXCLUSION",
+   "surprime_pct": 55,
+   "plafonnee_aeras": true,
+   "exclusion": true,
+   "taux_final_pct": 0.7983
+  },
+  "_stratum": "exclusion"
+ },
+ {
+  "reference": "CVR-2023-000299",
+  "motif": "medical_loading",
+  "dossier": {
+   "age": 44,
+   "profession": "EXEC_MGMT",
+   "fumeur": false,
+   "capital_assure_eur": 47500,
+   "duree_mois": 264,
+   "questionnaire_medical": true,
+   "affections_declarees": 2,
+   "grille_aeras": 1
+  },
+  "decision": {
+   "resultat": "SURPREMIUM",
+   "surprime_pct": 57.16,
+   "plafonnee_aeras": false,
+   "exclusion": true,
+   "taux_final_pct": 0.4193
+  },
+  "_stratum": "medical_loading"
+ },
+ {
+  "reference": "CVR-2025-000440",
+  "motif": "exclusion",
+  "dossier": {
+   "age": 35,
+   "profession": "SHOPKEEPER",
+   "fumeur": false,
+   "capital_assure_eur": 127500,
+   "duree_mois": 300,
+   "questionnaire_medical": true,
+   "affections_declarees": 2,
+   "grille_aeras": 1
+  },
+  "decision": {
+   "resultat": "EXCLUSION",
+   "surprime_pct": 55,
+   "plafonnee_aeras": true,
+   "exclusion": true,
+   "taux_final_pct": 0.3709
+  },
+  "_stratum": "exclusion"
+ },
+ {
+  "reference": "CVR-2023-001878",
+  "motif": "adjourned",
+  "dossier": {
+   "age": 49,
+   "profession": "CLERICAL",
+   "fumeur": true,
+   "capital_assure_eur": 86000,
+   "duree_mois": 240,
+   "questionnaire_medical": true,
+   "affections_declarees": 5,
+   "grille_aeras": 2
+  },
+  "decision": {
+   "resultat": "ADJOURNED",
+   "surprime_pct": 0,
+   "plafonnee_aeras": false,
+   "exclusion": true,
+   "taux_final_pct": 0.5499
+  },
+  "_stratum": "adjourned"
+ },
+ {
+  "reference": "CVR-2025-000481",
+  "motif": "exclusion",
+  "dossier": {
+   "age": 52,
+   "profession": "NURSE",
+   "fumeur": true,
+   "capital_assure_eur": 77500,
+   "duree_mois": 300,
+   "questionnaire_medical": true,
+   "affections_declarees": 2,
+   "grille_aeras": 1
+  },
+  "decision": {
+   "resultat": "EXCLUSION",
+   "surprime_pct": 26.63,
+   "plafonnee_aeras": false,
+   "exclusion": true,
+   "taux_final_pct": 0.8023
+  },
+  "_stratum": "exclusion"
+ },
+ {
+  "reference": "CVR-2023-000005",
+  "motif": "standard",
+  "dossier": {
+   "age": 44,
+   "profession": "CIVIL_SERVANT",
+   "fumeur": false,
+   "capital_assure_eur": 114000,
+   "duree_mois": 300,
+   "questionnaire_medical": true,
+   "affections_declarees": 1,
+   "grille_aeras": 0
+  },
+  "decision": {
+   "resultat": "STANDARD",
+   "surprime_pct": 0,
+   "plafonnee_aeras": false,
+   "exclusion": false,
+   "taux_final_pct": 0.2915
+  },
+  "_stratum": "standard"
+ },
+ {
+  "reference": "CVR-2023-000162",
+  "motif": "aeras_capped",
+  "dossier": {
+   "age": 56,
+   "profession": "FARM",
+   "fumeur": true,
+   "capital_assure_eur": 265000,
+   "duree_mois": 240,
+   "questionnaire_medical": true,
+   "affections_declarees": 4,
+   "grille_aeras": 2
+  },
+  "decision": {
+   "resultat": "AERAS_CAPPED",
+   "surprime_pct": 100,
+   "plafonnee_aeras": true,
+   "exclusion": true,
+   "taux_final_pct": 1.2558
+  },
+  "_stratum": "aeras_capped"
+ },
+ {
+  "reference": "CVR-2026-006858",
+  "motif": "adjourned",
+  "dossier": {
+   "age": 46,
+   "profession": "RETAIL",
+   "fumeur": true,
+   "capital_assure_eur": 108000,
+   "duree_mois": 336,
+   "questionnaire_medical": true,
+   "affections_declarees": 2,
+   "grille_aeras": 1
+  },
+  "decision": {
+   "resultat": "ADJOURNED",
+   "surprime_pct": 0,
+   "plafonnee_aeras": false,
+   "exclusion": true,
+   "taux_final_pct": 0.5177
+  },
+  "_stratum": "adjourned"
+ },
+ {
+  "reference": "CVR-2023-000025",
+  "motif": "standard",
+  "dossier": {
+   "age": 46,
+   "profession": "EXEC_ENG",
+   "fumeur": true,
+   "capital_assure_eur": 186200,
+   "duree_mois": 240,
+   "questionnaire_medical": true,
+   "affections_declarees": 1,
+   "grille_aeras": 0
+  },
+  "decision": {
+   "resultat": "STANDARD",
+   "surprime_pct": 0,
+   "plafonnee_aeras": false,
+   "exclusion": false,
+   "taux_final_pct": 0.4484
+  },
+  "_stratum": "standard"
+ },
+ {
+  "reference": "CVR-2023-000435",
+  "motif": "medical_loading",
+  "dossier": {
+   "age": 45,
+   "profession": "EXEC_ENG",
+   "fumeur": false,
+   "capital_assure_eur": 89500,
+   "duree_mois": 300,
+   "questionnaire_medical": true,
+   "affections_declarees": 4,
+   "grille_aeras": 1
+  },
+  "decision": {
+   "resultat": "SURPREMIUM",
+   "surprime_pct": 41.93,
+   "plafonnee_aeras": false,
+   "exclusion": true,
+   "taux_final_pct": 0.398
+  },
+  "_stratum": "medical_loading"
+ },
+ {
+  "reference": "CVR-2024-000044",
+  "motif": "standard",
+  "dossier": {
+   "age": 36,
+   "profession": "CLERICAL",
+   "fumeur": false,
+   "capital_assure_eur": 215000,
+   "duree_mois": 300,
+   "questionnaire_medical": true,
+   "affections_declarees": 0,
+   "grille_aeras": 0
+  },
+  "decision": {
+   "resultat": "STANDARD",
+   "surprime_pct": 0,
+   "plafonnee_aeras": false,
+   "exclusion": false,
+   "taux_final_pct": 0.2321
+  },
+  "_stratum": "standard"
+ },
+ {
+  "reference": "CVR-2022-000043",
+  "motif": "standard",
+  "dossier": {
+   "age": 40,
+   "profession": "TEACHER",
+   "fumeur": false,
+   "capital_assure_eur": 37000,
+   "duree_mois": 240,
+   "questionnaire_medical": true,
+   "affections_declarees": 0,
+   "grille_aeras": 0
+  },
+  "decision": {
+   "resultat": "STANDARD",
+   "surprime_pct": 0,
+   "plafonnee_aeras": false,
+   "exclusion": false,
+   "taux_final_pct": 0.2433
+  },
+  "_stratum": "standard"
+ },
+ {
+  "reference": "CVR-2024-000020",
+  "motif": "standard",
+  "dossier": {
+   "age": 31,
+   "profession": "CONSTRUCTION",
+   "fumeur": true,
+   "capital_assure_eur": 45500,
+   "duree_mois": 240,
+   "questionnaire_medical": false,
+   "affections_declarees": 0,
+   "grille_aeras": 0
+  },
+  "decision": {
+   "resultat": "STANDARD",
+   "surprime_pct": 0,
+   "plafonnee_aeras": false,
+   "exclusion": false,
+   "taux_final_pct": 0.3773
+  },
+  "_stratum": "standard"
+ },
+ {
+  "reference": "CVR-2024-000028",
+  "motif": "standard",
+  "dossier": {
+   "age": 46,
+   "profession": "NURSE",
+   "fumeur": false,
+   "capital_assure_eur": 90000,
+   "duree_mois": 300,
+   "questionnaire_medical": true,
+   "affections_declarees": 2,
+   "grille_aeras": 0
+  },
+  "decision": {
+   "resultat": "STANDARD",
+   "surprime_pct": 0,
+   "plafonnee_aeras": false,
+   "exclusion": false,
+   "taux_final_pct": 0.3284
+  },
+  "_stratum": "standard"
+ },
+ {
+  "reference": "CVR-2025-000897",
+  "motif": "exclusion",
+  "dossier": {
+   "age": 40,
+   "profession": "SHOPKEEPER",
+   "fumeur": false,
+   "capital_assure_eur": 117000,
+   "duree_mois": 360,
+   "questionnaire_medical": true,
+   "affections_declarees": 1,
+   "grille_aeras": 1
+  },
+  "decision": {
+   "resultat": "EXCLUSION",
+   "surprime_pct": 55,
+   "plafonnee_aeras": true,
+   "exclusion": true,
+   "taux_final_pct": 0.4419
+  },
+  "_stratum": "exclusion"
+ },
+ {
+  "reference": "CVR-2025-006347",
+  "motif": "adjourned",
+  "dossier": {
+   "age": 58,
+   "profession": "CIVIL_SERVANT",
+   "fumeur": false,
+   "capital_assure_eur": 181000,
+   "duree_mois": 300,
+   "questionnaire_medical": true,
+   "affections_declarees": 7,
+   "grille_aeras": 3
+  },
+  "decision": {
+   "resultat": "ADJOURNED",
+   "surprime_pct": 0,
+   "plafonnee_aeras": false,
+   "exclusion": true,
+   "taux_final_pct": 0.4806
+  },
+  "_stratum": "adjourned"
+ },
+ {
+  "reference": "CVR-2024-000140",
+  "motif": "aeras_capped",
+  "dossier": {
+   "age": 58,
+   "profession": "CONSTRUCTION",
+   "fumeur": false,
+   "capital_assure_eur": 179000,
+   "duree_mois": 300,
+   "questionnaire_medical": true,
+   "affections_declarees": 3,
+   "grille_aeras": 1
+  },
+  "decision": {
+   "resultat": "AERAS_CAPPED",
+   "surprime_pct": 100,
+   "plafonnee_aeras": true,
+   "exclusion": true,
+   "taux_final_pct": 1.4272
+  },
+  "_stratum": "aeras_capped"
+ },
+ {
+  "reference": "CVR-2023-000308",
+  "motif": "aeras_capped",
+  "dossier": {
+   "age": 27,
+   "profession": "CIVIL_SERVANT",
+   "fumeur": true,
+   "capital_assure_eur": 394000,
+   "duree_mois": 300,
+   "questionnaire_medical": true,
+   "affections_declarees": 2,
+   "grille_aeras": 2
+  },
+  "decision": {
+   "resultat": "AERAS_CAPPED",
+   "surprime_pct": 100,
+   "plafonnee_aeras": true,
+   "exclusion": true,
+   "taux_final_pct": 0.4662
+  },
+  "_stratum": "aeras_capped"
+ },
+ {
+  "reference": "CVR-2024-019200",
+  "motif": "adjourned",
+  "dossier": {
+   "age": 49,
+   "profession": "CRAFTSMAN",
+   "fumeur": true,
+   "capital_assure_eur": 145500,
+   "duree_mois": 240,
+   "questionnaire_medical": true,
+   "affections_declarees": 2,
+   "grille_aeras": 1
+  },
+  "decision": {
+   "resultat": "ADJOURNED",
+   "surprime_pct": 0,
+   "plafonnee_aeras": false,
+   "exclusion": true,
+   "taux_final_pct": 0.6512
+  },
+  "_stratum": "adjourned"
+ },
+ {
+  "reference": "CVR-2023-000564",
+  "motif": "medical_loading",
+  "dossier": {
+   "age": 35,
+   "profession": "CRAFTSMAN",
+   "fumeur": false,
+   "capital_assure_eur": 65500,
+   "duree_mois": 360,
+   "questionnaire_medical": true,
+   "affections_declarees": 1,
+   "grille_aeras": 1
+  },
+  "decision": {
+   "resultat": "SURPREMIUM",
+   "surprime_pct": 46.05,
+   "plafonnee_aeras": false,
+   "exclusion": true,
+   "taux_final_pct": 0.3764
+  },
+  "_stratum": "medical_loading"
+ },
+ {
+  "reference": "CVR-2024-000018",
+  "motif": "standard",
+  "dossier": {
+   "age": 33,
+   "profession": "CIVIL_SERVANT",
+   "fumeur": true,
+   "capital_assure_eur": 183500,
+   "duree_mois": 264,
+   "questionnaire_medical": false,
+   "affections_declarees": 0,
+   "grille_aeras": 0
+  },
+  "decision": {
+   "resultat": "STANDARD",
+   "surprime_pct": 0,
+   "plafonnee_aeras": false,
+   "exclusion": false,
+   "taux_final_pct": 0.3103
+  },
+  "_stratum": "standard"
+ },
+ {
+  "reference": "CVR-2024-000016",
+  "motif": "standard",
+  "dossier": {
+   "age": 50,
+   "profession": "CLERICAL",
+   "fumeur": false,
+   "capital_assure_eur": 367000,
+   "duree_mois": 240,
+   "questionnaire_medical": true,
+   "affections_declarees": 0,
+   "grille_aeras": 0
+  },
+  "decision": {
+   "resultat": "STANDARD",
+   "surprime_pct": 0,
+   "plafonnee_aeras": false,
+   "exclusion": false,
+   "taux_final_pct": 0.2668
+  },
+  "_stratum": "standard"
+ }
+]

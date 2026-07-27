@@ -146,3 +146,40 @@ SELECT * FROM v_substitution_selection;
 .print ''
 .print '--- 9f. Technical provisions, the one place sex is lawful ---'
 SELECT * FROM v_technical_provisions WHERE split = 'train';
+
+.print ''
+.print '--- 10. Decision letters ---'
+-- Two checks that are legal rather than editorial. A lender letter naming
+-- a medical ground has breached confidentiality; an adverse letter with
+-- no AERAS notice has removed the applicant's route to a re-examination.
+SELECT 'letter without an underwriting decision' AS problem, COUNT(*) AS n
+  FROM decision_letter l
+ WHERE NOT EXISTS (SELECT 1 FROM underwriting u WHERE u.cover_id = l.cover_id)
+UNION ALL
+SELECT 'adverse letter without the AERAS route', COUNT(*)
+  FROM decision_letter
+ WHERE ground_code <> 'standard' AND mentions_aeras = 0
+UNION ALL
+SELECT 'lender letter naming a medical ground', COUNT(*)
+  FROM decision_letter
+ WHERE lender_text IS NOT NULL
+   AND (lender_text LIKE '%médic%' OR lender_text LIKE '%santé%'
+        OR lender_text LIKE '%maladie%' OR lender_text LIKE '%antécédent%'
+        OR lender_text LIKE '%pathologie%' OR lender_text LIKE '%questionnaire%')
+UNION ALL
+SELECT 'letter naming a forgettable condition', COUNT(*)
+  FROM decision_letter
+ WHERE borrower_text LIKE '%cancer%' OR borrower_text LIKE '%hépatite%'
+    OR lender_text LIKE '%cancer%' OR lender_text LIKE '%hépatite%'
+UNION ALL
+SELECT 'medical ground stated where no questionnaire was allowed', COUNT(*)
+  FROM decision_letter l JOIN cover c ON c.id = l.cover_id
+ WHERE c.medical_questionnaire_allowed = 0 AND l.ground_code <> 'standard';
+
+.print ''
+.print '--- 10b. Who wrote the letters ---'
+SELECT decided_by, COUNT(*) AS n,
+       ROUND(AVG(LENGTH(borrower_text))) AS mean_borrower_len,
+       ROUND(AVG(LENGTH(lender_text))) AS mean_lender_len,
+       SUM(mentions_aeras) AS with_aeras_route
+  FROM decision_letter GROUP BY decided_by;

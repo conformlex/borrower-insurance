@@ -375,6 +375,78 @@ CREATE TABLE claim (
 );
 
 -- ---------------------------------------------------------------------
+-- 8b. WHAT IS WRITTEN, AND TO WHOM
+-- ---------------------------------------------------------------------
+-- An underwriting decision produces two letters, and French practice
+-- keeps them strictly apart.
+--
+-- The insurer's medical service holds the questionnaire. The commercial
+-- chain — the broker, the branch, the lender waiting to release the
+-- loan — does not, and must not: medical confidentiality survives the
+-- application. So the applicant receives a letter that may state the
+-- ground, and the lender receives one that says only whether cover was
+-- granted, at what rate, and nothing about why.
+--
+-- The parallel with the fraud repository in this family is exact in
+-- shape and opposite in reason. There the second text is vague because
+-- an adversary reads it. Here it is vague because a third party has no
+-- right to the information.
+--
+-- Three further obligations bear on the applicant's letter, and none of
+-- them is optional:
+--
+--   * a refusal or a loading must state that the AERAS convention exists
+--     and that the file can be re-examined at its second and third
+--     levels;
+--   * a loading capped by AERAS must say so, because the applicant is
+--     entitled to know the cap applied;
+--   * neither letter may refer to a condition covered by the droit à
+--     l'oubli, since that condition could not lawfully have been
+--     collected in the first place.
+
+CREATE TABLE decision_letter (
+    cover_id            INTEGER PRIMARY KEY REFERENCES cover(id) ON DELETE CASCADE,
+    issued_on           TEXT NOT NULL,
+    -- Coded ground, so that both texts can be checked against the same
+    -- fact rather than against each other.
+    ground_code         TEXT NOT NULL CHECK (ground_code IN
+                          ('standard', 'medical_loading', 'aeras_capped',
+                           'exclusion', 'adjourned', 'refused')),
+    decided_by          TEXT NOT NULL DEFAULT 'template'
+                          CHECK (decided_by IN ('template', 'llm', 'human')),
+    -- Sent to the applicant. May state the medical ground.
+    borrower_text       TEXT,
+    -- Sent to the lender. Must NOT state it.
+    lender_text         TEXT,
+    -- Whether the applicant's letter mentions the AERAS route, which is
+    -- compulsory wherever cover was refused or loaded.
+    mentions_aeras      INTEGER NOT NULL DEFAULT 0 CHECK (mentions_aeras IN (0, 1)),
+    created_at          TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- A letter presupposes an underwriting decision to communicate.
+CREATE TRIGGER trg_letter_requires_decision
+BEFORE INSERT ON decision_letter
+FOR EACH ROW
+WHEN NOT EXISTS (SELECT 1 FROM underwriting WHERE cover_id = NEW.cover_id)
+BEGIN
+    SELECT RAISE(ABORT, 'decision letter without an underwriting decision');
+END;
+
+-- The AERAS route must be offered wherever cover was refused or loaded.
+-- Omitting it is not a drafting lapse; it removes the applicant's access
+-- to the mechanism the convention exists to provide.
+CREATE TRIGGER trg_aeras_route_must_be_offered
+BEFORE INSERT ON decision_letter
+FOR EACH ROW
+WHEN NEW.ground_code IN ('medical_loading', 'aeras_capped', 'exclusion',
+                         'adjourned', 'refused')
+     AND NEW.mentions_aeras = 0
+BEGIN
+    SELECT RAISE(ABORT, 'adverse decision letter that does not offer the AERAS route');
+END;
+
+-- ---------------------------------------------------------------------
 -- 9. VARIABLE DICTIONARY AND GENERATION METADATA
 -- ---------------------------------------------------------------------
 
