@@ -1,0 +1,10 @@
+# The seed is the dump: python3 populate.py --rebuild reproduces the
+# database exactly, in seconds. Nothing generated is versioned.
+insurance.db
+export/
+models/
+examples/
+
+__pycache__/
+*.pyc
+.venv/
